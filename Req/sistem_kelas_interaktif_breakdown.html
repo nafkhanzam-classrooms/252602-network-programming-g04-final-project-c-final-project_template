@@ -1,0 +1,189 @@
+
+<style>
+  * { box-sizing: border-box; }
+  .section { margin-bottom: 1.5rem; }
+  .section-header { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; padding-bottom: 8px; border-bottom: 0.5px solid var(--color-border-tertiary); }
+  .section-num { width: 26px; height: 26px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 500; flex-shrink: 0; }
+  .section-title { font-size: 15px; font-weight: 500; color: var(--color-text-primary); }
+  .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 10px; }
+  .card { background: var(--color-background-primary); border: 0.5px solid var(--color-border-tertiary); border-radius: var(--border-radius-lg); padding: 1rem; }
+  .card-label { font-size: 11px; font-weight: 500; text-transform: uppercase; letter-spacing: .05em; margin-bottom: 8px; }
+  .item { display: flex; align-items: flex-start; gap: 8px; margin-bottom: 6px; font-size: 13px; color: var(--color-text-secondary); line-height: 1.5; }
+  .dot { width: 6px; height: 6px; border-radius: 50%; margin-top: 5px; flex-shrink: 0; }
+  .dot-teal { background: #1D9E75; }
+  .dot-purple { background: #534AB7; }
+  .dot-amber { background: #BA7517; }
+  .dot-blue { background: #185FA5; }
+  .dot-coral { background: #993C1D; }
+  .dot-green { background: #3B6D11; }
+  .badge-wajib { background: #E1F5EE; color: #0F6E56; font-size: 11px; padding: 2px 8px; border-radius: var(--border-radius-md); font-weight: 500; white-space: nowrap; }
+  .badge-bonus { background: #EEEDFE; color: #3C3489; font-size: 11px; padding: 2px 8px; border-radius: var(--border-radius-md); font-weight: 500; white-space: nowrap; }
+  .badge-improve { background: #FAEEDA; color: #854F0B; font-size: 11px; padding: 2px 8px; border-radius: var(--border-radius-md); font-weight: 500; white-space: nowrap; }
+  .badge-net { background: #E6F1FB; color: #185FA5; font-size: 11px; padding: 2px 8px; border-radius: var(--border-radius-md); font-weight: 500; white-space: nowrap; }
+  .highlight-box { background: var(--color-background-secondary); border-radius: var(--border-radius-md); padding: .75rem 1rem; margin-bottom: 6px; }
+  .hl-title { font-size: 13px; font-weight: 500; color: var(--color-text-primary); margin-bottom: 2px; display: flex; align-items: center; gap: 6px; }
+  .hl-desc { font-size: 12px; color: var(--color-text-secondary); line-height: 1.5; }
+  .proto-row { display: flex; align-items: center; gap: 8px; padding: 6px 0; border-bottom: 0.5px solid var(--color-border-tertiary); font-size: 13px; }
+  .proto-row:last-child { border-bottom: none; }
+  .proto-type { font-family: var(--font-mono); font-size: 11px; padding: 2px 7px; border-radius: 4px; font-weight: 500; white-space: nowrap; }
+  .tcp-tag { background: #E6F1FB; color: #0C447C; }
+  .udp-tag { background: #FAEEDA; color: #633806; }
+  .proto-msg { color: var(--color-text-primary); flex: 1; }
+  .proto-note { color: var(--color-text-tertiary); font-size: 12px; }
+</style>
+
+<h2 style="font-size:17px;font-weight:500;margin:0 0 4px;color:var(--color-text-primary)">Sistem Kelas Interaktif — breakdown lengkap</h2>
+<p style="font-size:13px;color:var(--color-text-secondary);margin:0 0 1.25rem">Fitur wajib terpenuhi semua + improvement yang menambah nilai jaringan tanpa keluar dari scope.</p>
+
+<div class="section">
+  <div class="section-header">
+    <div class="section-num" style="background:#E1F5EE;color:#0F6E56">1</div>
+    <span class="section-title">Classroom session</span>
+    <span class="badge-wajib">wajib</span>
+  </div>
+  <div class="grid-2">
+    <div class="card">
+      <div class="card-label" style="color:#0F6E56">Dari ketentuan</div>
+      <div class="item"><span class="dot dot-teal"></span>Create class oleh host</div>
+      <div class="item"><span class="dot dot-teal"></span>Join class menggunakan kode unik</div>
+      <div class="item"><span class="dot dot-teal"></span>Host dan participant role berbeda</div>
+    </div>
+    <div class="card">
+      <div class="card-label" style="color:#854F0B">Improvement yang ditambahkan</div>
+      <div class="item"><span class="dot dot-amber"></span>Duplicate login detection — server tolak session kedua dari username sama</div>
+      <div class="item"><span class="dot dot-amber"></span>Reconnect handling — client yang putus bisa rejoin dengan session token</div>
+      <div class="item"><span class="dot dot-amber"></span>Timeout auto-kick — participant idle terlalu lama dikeluarkan server</div>
+    </div>
+  </div>
+</div>
+
+<div class="section">
+  <div class="section-header">
+    <div class="section-num" style="background:#E1F5EE;color:#0F6E56">2</div>
+    <span class="section-title">Real-time quiz</span>
+    <span class="badge-wajib">wajib</span>
+  </div>
+  <div class="grid-2">
+    <div class="card">
+      <div class="card-label" style="color:#0F6E56">Dari ketentuan</div>
+      <div class="item"><span class="dot dot-teal"></span>Multiple choice question dari host</div>
+      <div class="item"><span class="dot dot-teal"></span>Live answer collection dari semua participant</div>
+      <div class="item"><span class="dot dot-teal"></span>Score calculation dan leaderboard</div>
+    </div>
+    <div class="card">
+      <div class="card-label" style="color:#854F0B">Improvement yang ditambahkan</div>
+      <div class="item"><span class="dot dot-amber"></span>Answer lock setelah timer habis — server enforce, bukan hanya client</div>
+      <div class="item"><span class="dot dot-amber"></span>Anti-cheat sederhana — server validasi timestamp jawaban vs waktu soal dibuka</div>
+      <div class="item"><span class="dot dot-amber"></span>Live answer progress bar — broadcast % yang sudah menjawab ke semua client real-time</div>
+    </div>
+  </div>
+</div>
+
+<div class="section">
+  <div class="section-header">
+    <div class="section-num" style="background:#E1F5EE;color:#0F6E56">3</div>
+    <span class="section-title">Slide control</span>
+    <span class="badge-wajib">wajib</span>
+  </div>
+  <div class="grid-2">
+    <div class="card">
+      <div class="card-label" style="color:#0F6E56">Dari ketentuan</div>
+      <div class="item"><span class="dot dot-teal"></span>Next/previous slide synchronization</div>
+      <div class="item"><span class="dot dot-teal"></span>Broadcast slide position ke semua client</div>
+    </div>
+    <div class="card">
+      <div class="card-label" style="color:#854F0B">Improvement yang ditambahkan</div>
+      <div class="item"><span class="dot dot-amber"></span>Host-only permission — server reject slide command dari non-host</div>
+      <div class="item"><span class="dot dot-amber"></span>Late joiner sync — client yang join tengah sesi langsung dapat slide posisi terkini</div>
+    </div>
+  </div>
+</div>
+
+<div class="section">
+  <div class="section-header">
+    <div class="section-num" style="background:#E1F5EE;color:#0F6E56">4</div>
+    <span class="section-title">Gamifikasi</span>
+    <span class="badge-wajib">wajib</span>
+  </div>
+  <div class="card">
+    <div class="card-label" style="color:#0F6E56">Dari ketentuan + improvement</div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:4px">
+      <div class="item"><span class="dot dot-teal"></span>Point system per soal</div>
+      <div class="item"><span class="dot dot-teal"></span>Ranking live diperbarui tiap soal</div>
+      <div class="item"><span class="dot dot-teal"></span>Streak bonus jawaban benar beruntun</div>
+      <div class="item"><span class="dot dot-amber"></span>Speed bonus — makin cepat menjawab, poin lebih tinggi</div>
+    </div>
+  </div>
+</div>
+
+<div class="section">
+  <div class="section-header">
+    <div class="section-num" style="background:#E6F1FB;color:#185FA5">5</div>
+    <span class="section-title">Desain protokol hybrid TCP + UDP</span>
+    <span class="badge-net">nilai jaringan utama</span>
+  </div>
+  <p style="font-size:13px;color:var(--color-text-secondary);margin:0 0 10px">Ini yang membedakan dari kelompok lain — dua protokol digunakan dengan alasan teknis yang jelas dan terdokumentasi.</p>
+  <div class="card" style="padding:.75rem 1rem">
+    <div class="card-label" style="color:#185FA5;margin-bottom:10px">Message type → protokol</div>
+    <div class="proto-row"><span class="proto-type tcp-tag">TCP</span><span class="proto-msg">AUTH, JOIN, LEAVE, ANSWER, SLIDE_CMD</span><span class="proto-note">butuh reliabilitas</span></div>
+    <div class="proto-row"><span class="proto-type tcp-tag">TCP</span><span class="proto-msg">LEADERBOARD_UPDATE, QUIZ_START, QUIZ_END</span><span class="proto-note">state kritis</span></div>
+    <div class="proto-row"><span class="proto-type udp-tag">UDP</span><span class="proto-msg">HEARTBEAT (tiap 1 detik dari client)</span><span class="proto-note">low-overhead, loss tidak masalah</span></div>
+    <div class="proto-row"><span class="proto-type udp-tag">UDP</span><span class="proto-msg">PRESENCE_PING (online indicator)</span><span class="proto-note">bukan data kritis</span></div>
+  </div>
+</div>
+
+<div class="section">
+  <div class="section-header">
+    <div class="section-num" style="background:#E6F1FB;color:#185FA5">6</div>
+    <span class="section-title">Server-side teknis yang diekspos</span>
+    <span class="badge-net">nilai jaringan utama</span>
+  </div>
+  <div class="grid-2">
+    <div class="card">
+      <div class="card-label" style="color:#185FA5">Concurrency model</div>
+      <div class="highlight-box">
+        <div class="hl-title">select/poll (bukan thread-per-client)</div>
+        <div class="hl-desc">Server handle semua koneksi di satu event loop. Demonstrasi langsung I/O multiplexing — ini poin eksplisit di tujuan pembelajaran.</div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-label" style="color:#185FA5">Edge case yang ditangani</div>
+      <div class="item"><span class="dot dot-blue"></span>Malformed packet — server parse, tangkap exception, kirim error response</div>
+      <div class="item"><span class="dot dot-blue"></span>Duplicate login — server cek session aktif sebelum izinkan join</div>
+      <div class="item"><span class="dot dot-blue"></span>Reconnect — session token di-cache server selama N detik</div>
+      <div class="item"><span class="dot dot-blue"></span>Timeout — heartbeat miss 3x → server paksa disconnect</div>
+    </div>
+  </div>
+</div>
+
+<div class="section">
+  <div class="section-header">
+    <div class="section-num" style="background:#FAEEDA;color:#854F0B">7</div>
+    <span class="section-title">Bonus yang realistis dikerjakan</span>
+    <span class="badge-bonus">opsional</span>
+  </div>
+  <div class="grid-2">
+    <div class="card">
+      <div class="card-label" style="color:#3C3489">Bonus dengan nilai portofolio tinggi</div>
+      <div class="highlight-box">
+        <div class="hl-title">Load balancing sederhana</div>
+        <div class="hl-desc">Jalankan 2 server instance, ada load balancer di depannya yang distribusi client. Ini menyentuh topik distribusi beban yang ada di tujuan pembelajaran.</div>
+      </div>
+      <div class="highlight-box">
+        <div class="hl-title">Pengujian beban dengan bot client</div>
+        <div class="hl-desc">Script Python yang spawn 20–50 bot client sekaligus, ukur latency dan throughput. Hasilnya masuk laporan sebagai grafik analisis performa.</div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-label" style="color:#3C3489">Bonus dari ketentuan (pilih 1–2)</div>
+      <div class="item"><span class="dot dot-purple"></span>WebSocket implementation — upgrade koneksi client web tanpa ubah server logic</div>
+      <div class="item"><span class="dot dot-purple"></span>Docker deployment — server jalan di container, mudah di-demo ulang</div>
+      <div class="item"><span class="dot dot-purple"></span>TLS/HTTPS — enkripsi koneksi TCP dengan ssl module Python</div>
+    </div>
+  </div>
+</div>
+
+<div style="background:var(--color-background-secondary);border-radius:var(--border-radius-lg);padding:1rem 1.25rem;margin-top:.5rem">
+  <div style="font-size:13px;font-weight:500;color:var(--color-text-primary);margin-bottom:6px">Yang membuat ini berbobot di portofolio</div>
+  <div style="font-size:13px;color:var(--color-text-secondary);line-height:1.6">Kamu bisa tulis di README: <em>"Sistem menggunakan hybrid TCP+UDP dengan custom application-layer protocol, diimplementasikan menggunakan I/O multiplexing (select/poll), dilengkapi load test 50 concurrent clients dengan analisis latency."</em> — itu adalah kalimat yang menunjukkan pemahaman jaringan yang nyata.</div>
+</div>

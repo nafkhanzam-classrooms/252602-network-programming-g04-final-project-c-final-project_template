@@ -1,0 +1,288 @@
+[2026-05-30 00:20:43] [INFO] TCP client connected: 127.0.0.1:50122
+[2026-05-30 00:20:43] [INFO] AUTH success username=alice
+[2026-05-30 00:20:43] [WARNING] Malformed packet from 127.0.0.1
+[2026-05-30 00:20:43] [ERROR] Connection reset by client username=bob
+[2026-05-30 01:46:06] [INFO] TCP client connected: 127.0.0.1:50122
+[2026-05-30 01:46:06] [INFO] AUTH success username=alice addr=127.0.0.1:50122
+[2026-05-30 01:46:06] [INFO] TCP client disconnected: 127.0.0.1:50122
+[2026-05-30 01:46:06] [INFO] Connection closed: 127.0.0.1:50122
+[2026-05-30 01:46:06] [INFO] TCP client connected: 127.0.0.1:50122
+[2026-05-30 01:46:06] [WARNING] Rejected AUTH from 127.0.0.1:50122: [4005] Malformed packet: missing required field 'password'
+[2026-05-30 01:46:06] [INFO] TCP client disconnected: 127.0.0.1:50122
+[2026-05-30 01:46:06] [INFO] Connection closed: 127.0.0.1:50122
+[2026-05-30 01:46:06] [INFO] TCP client connected: 127.0.0.1:50122
+[2026-05-30 01:46:06] [WARNING] Rejected JOIN_CLASS from 127.0.0.1:50122: [4001] Unauthorized
+[2026-05-30 01:46:06] [INFO] TCP client disconnected: 127.0.0.1:50122
+[2026-05-30 01:46:06] [INFO] Connection closed: 127.0.0.1:50122
+[2026-05-30 01:46:06] [INFO] TCP client connected: 127.0.0.1:50122
+[2026-05-30 01:46:06] [INFO] AUTH success username=alice addr=127.0.0.1:50122
+[2026-05-30 01:46:06] [INFO] JOIN_CLASS ok username=alice class=ITS-4829
+[2026-05-30 01:46:06] [INFO] TCP client disconnected: 127.0.0.1:50122
+[2026-05-30 01:46:06] [INFO] Connection closed: 127.0.0.1:50122
+[2026-05-30 01:46:06] [INFO] TCP client connected: 127.0.0.1:50122
+[2026-05-30 01:46:06] [INFO] AUTH success username=alice addr=127.0.0.1:50122
+[2026-05-30 01:46:06] [INFO] SLIDE_CMD host=alice class=ITS-4829 dir=next -> slide_index=2
+[2026-05-30 01:46:06] [INFO] TCP client disconnected: 127.0.0.1:50122
+[2026-05-30 01:46:06] [INFO] Connection closed: 127.0.0.1:50122
+[2026-05-30 01:46:06] [INFO] TCP client connected: 127.0.0.1:50122
+[2026-05-30 01:46:06] [WARNING] Rejected QUIZ_LAUNCH from 127.0.0.1:50122: [4008] Message type not handled by server core: QUIZ_LAUNCH
+[2026-05-30 01:46:06] [INFO] TCP client disconnected: 127.0.0.1:50122
+[2026-05-30 01:46:06] [INFO] Connection closed: 127.0.0.1:50122
+[2026-05-30 01:46:06] [INFO] TCP client connected: 127.0.0.1:50122
+[2026-05-30 01:46:06] [INFO] AUTH success username=alice addr=127.0.0.1:50122
+[2026-05-30 01:46:06] [WARNING] Rejected SLIDE_CMD from 127.0.0.1:50122: [4005] Invalid slide direction: 'sideways' (expected 'next' or 'prev')
+[2026-05-30 01:46:06] [INFO] TCP client disconnected: 127.0.0.1:50122
+[2026-05-30 01:46:06] [INFO] Connection closed: 127.0.0.1:50122
+[2026-05-30 01:48:49] [INFO] TCP client connected: 127.0.0.1:5000
+[2026-05-30 01:48:49] [INFO] AUTH success username=alice addr=127.0.0.1:5000
+[2026-05-30 01:48:49] [INFO] JOIN_CLASS ok username=alice class=ITS-1
+[2026-05-30 01:48:49] [INFO] TCP client connected: 127.0.0.1:5001
+[2026-05-30 01:48:49] [INFO] AUTH success username=bob addr=127.0.0.1:5001
+[2026-05-30 01:48:49] [INFO] JOIN_CLASS ok username=bob class=ITS-1
+[2026-05-30 01:48:49] [INFO] SLIDE_CMD host=alice class=ITS-1 dir=next -> slide_index=1
+[2026-05-30 01:48:49] [WARNING] Rejected SLIDE_CMD from 127.0.0.1:5001: [4004] Permission denied: host only
+[2026-05-30 01:48:49] [INFO] TCP client disconnected: 127.0.0.1:5000
+[2026-05-30 01:48:49] [INFO] Connection closed: 127.0.0.1:5000
+[2026-05-30 01:48:49] [INFO] TCP client disconnected: 127.0.0.1:5001
+[2026-05-30 01:48:49] [INFO] Connection closed: 127.0.0.1:5001
+[2026-05-30 01:50:36] [INFO] ClassSync server starting...
+[2026-05-30 01:50:36] [INFO] TCP server listening on 0.0.0.0:8888
+[2026-05-30 01:50:36] [INFO] UDP server listening on 0.0.0.0:8889
+[2026-05-30 01:50:36] [INFO] ClassSync server ready. Press Ctrl+C to stop.
+[2026-05-30 01:50:38] [INFO] TCP client connected: 127.0.0.1:51318
+[2026-05-30 01:50:38] [INFO] AUTH success username=alice addr=127.0.0.1:51318
+[2026-05-30 01:50:38] [INFO] JOIN_CLASS ok username=alice class=ITS-9
+[2026-05-30 01:50:38] [INFO] SLIDE_CMD host=alice class=ITS-9 dir=next -> slide_index=1
+[2026-05-30 01:50:38] [WARNING] Malformed packet from 127.0.0.1:51318: [4005] Invalid JSON payload: Expecting property name enclosed in double quotes: line 1 column 2 (char 1)
+[2026-05-30 01:50:38] [INFO] TCP client disconnected: 127.0.0.1:51318
+[2026-05-30 01:50:38] [INFO] Connection closed: 127.0.0.1:51318
+[2026-05-30 01:50:38] [INFO] HEARTBEAT from 127.0.0.1:59190 username=alice
+[2026-05-30 01:50:38] [WARNING] Malformed UDP datagram from 127.0.0.1:59190: Expecting value: line 1 column 1 (char 0)
+[2026-05-30 01:50:53] [INFO] ClassSync server starting...
+[2026-05-30 01:50:53] [INFO] TCP server listening on 0.0.0.0:8888
+[2026-05-30 01:50:53] [INFO] UDP server listening on 0.0.0.0:8889
+[2026-05-30 01:50:53] [INFO] ClassSync server ready. Press Ctrl+C to stop.
+[2026-05-30 01:53:53] [INFO] ClassSync server starting...
+[2026-05-30 01:53:53] [INFO] TCP server listening on 0.0.0.0:8888
+[2026-05-30 01:53:53] [INFO] UDP server listening on 0.0.0.0:8889
+[2026-05-30 01:53:53] [INFO] ClassSync server ready. Press Ctrl+C to stop.
+[2026-05-30 01:53:54] [INFO] ClassSync server shutting down...
+[2026-05-30 01:53:54] [INFO] ClassSync server stopped. Bye.
+[2026-05-30 01:56:31] [INFO] HEARTBEAT from 127.0.0.1:40000 username=alice
+[2026-05-30 01:56:31] [WARNING] Malformed UDP datagram from 127.0.0.1:40000: invalid JSON: Expecting value: line 1 column 1 (char 0)
+[2026-05-30 01:56:31] [INFO] PRESENCE from 127.0.0.1:40000 username=alice
+[2026-05-30 01:56:47] [INFO] ClassSync server starting...
+[2026-05-30 01:56:47] [INFO] TCP server listening on 0.0.0.0:8888
+[2026-05-30 01:56:47] [INFO] UDP server listening on 0.0.0.0:8889
+[2026-05-30 01:56:47] [INFO] ClassSync server ready. Press Ctrl+C to stop.
+[2026-05-30 01:56:48] [INFO] HEARTBEAT from 127.0.0.1:65135 username=bob
+[2026-05-30 01:56:48] [WARNING] Malformed UDP datagram from 127.0.0.1:65135: invalid JSON: 'utf-8' codec can't decode byte 0xff in position 0: invalid start byte
+[2026-05-30 01:56:48] [INFO] PRESENCE from 127.0.0.1:65135 username=bob
+[2026-05-30 02:00:54] [INFO] TCP client connected: 127.0.0.1:5000
+[2026-05-30 02:00:54] [INFO] TCP client disconnected: 127.0.0.1:5000
+[2026-05-30 02:00:54] [INFO] Connection closed: 127.0.0.1:5000
+[2026-05-30 02:00:54] [INFO] TCP client connected: 127.0.0.1:5000
+[2026-05-30 02:00:54] [WARNING] Truncated packet from 127.0.0.1:5000: 2/4 bytes before close
+[2026-05-30 02:00:54] [INFO] Connection closed: 127.0.0.1:5000
+[2026-05-30 02:00:54] [INFO] TCP client connected: 127.0.0.1:5000
+[2026-05-30 02:00:54] [WARNING] Malformed packet from 127.0.0.1:5000: [4005] Invalid JSON payload: Expecting property name enclosed in double quotes: line 1 column 2 (char 1)
+[2026-05-30 02:00:54] [INFO] AUTH success username=a addr=127.0.0.1:5000
+[2026-05-30 02:00:54] [INFO] TCP client disconnected: 127.0.0.1:5000
+[2026-05-30 02:00:54] [INFO] Connection closed: 127.0.0.1:5000
+[2026-05-30 02:00:54] [INFO] TCP client connected: 127.0.0.1:5000
+[2026-05-30 02:00:54] [WARNING] Malformed packet from 127.0.0.1:5000: [4005] Missing required field 'type'
+[2026-05-30 02:00:54] [INFO] TCP client disconnected: 127.0.0.1:5000
+[2026-05-30 02:00:54] [INFO] Connection closed: 127.0.0.1:5000
+[2026-05-30 02:00:54] [INFO] TCP client connected: 127.0.0.1:5000
+[2026-05-30 02:00:54] [WARNING] Malformed packet from 127.0.0.1:5000: [4009] Declared payload 1048577 bytes exceeds limit 1048576
+[2026-05-30 02:00:54] [INFO] Connection closed: 127.0.0.1:5000
+[2026-05-30 02:00:54] [INFO] TCP client connected: 127.0.0.1:5000
+[2026-05-30 02:00:54] [WARNING] Rejected JOIN_CLASS from 127.0.0.1:5000: [4001] Unauthorized
+[2026-05-30 02:00:54] [INFO] TCP client disconnected: 127.0.0.1:5000
+[2026-05-30 02:00:54] [INFO] Connection closed: 127.0.0.1:5000
+[2026-05-30 02:00:54] [INFO] TCP client connected: 127.0.0.1:5001
+[2026-05-30 02:00:54] [INFO] AUTH success username=bob addr=127.0.0.1:5001
+[2026-05-30 02:00:54] [INFO] JOIN_CLASS ok username=bob class=C1
+[2026-05-30 02:00:54] [WARNING] Rejected SLIDE_CMD from 127.0.0.1:5001: [4004] Permission denied: host only
+[2026-05-30 02:00:54] [INFO] TCP client disconnected: 127.0.0.1:5001
+[2026-05-30 02:00:54] [INFO] Connection closed: 127.0.0.1:5001
+[2026-05-30 06:43:36] [INFO] ClassSync server starting...
+[2026-05-30 06:43:36] [INFO] TCP server listening on 0.0.0.0:8888
+[2026-05-30 06:43:36] [INFO] UDP server listening on 0.0.0.0:8889
+[2026-05-30 06:43:36] [INFO] ClassSync server ready. Press Ctrl+C to stop.
+[2026-05-30 06:54:39] [INFO] TCP client connected: 127.0.0.1:52801
+[2026-05-30 06:54:39] [INFO] TCP client disconnected: 127.0.0.1:52801
+[2026-05-30 06:54:39] [INFO] Connection closed: 127.0.0.1:52801
+[2026-05-30 06:54:39] [INFO] ClassSync server starting...
+[2026-05-30 06:54:39] [INFO] ClassSync server shutting down...
+[2026-05-30 06:54:39] [INFO] ClassSync server stopped. Bye.
+[2026-05-30 06:54:39] [INFO] TCP client connected: 127.0.0.1:52804
+[2026-05-30 06:54:39] [INFO] TCP client disconnected: 127.0.0.1:52804
+[2026-05-30 06:54:39] [INFO] Connection closed: 127.0.0.1:52804
+[2026-05-30 06:54:39] [INFO] TCP client connected: 127.0.0.1:52807
+[2026-05-30 06:54:39] [INFO] AUTH success username=alice addr=127.0.0.1:52807
+[2026-05-30 06:54:39] [INFO] TCP client disconnected: 127.0.0.1:52807
+[2026-05-30 06:54:39] [INFO] Connection closed: 127.0.0.1:52807
+[2026-05-30 06:54:39] [INFO] TCP client connected: 127.0.0.1:52808
+[2026-05-30 06:54:39] [WARNING] Rejected AUTH from 127.0.0.1:52808: [4005] Malformed packet: missing required field 'password'
+[2026-05-30 06:54:39] [INFO] TCP client disconnected: 127.0.0.1:52808
+[2026-05-30 06:54:39] [INFO] Connection closed: 127.0.0.1:52808
+[2026-05-30 06:54:39] [INFO] TCP client connected: 127.0.0.1:52809
+[2026-05-30 06:54:39] [WARNING] Rejected JOIN_CLASS from 127.0.0.1:52809: [4001] Unauthorized
+[2026-05-30 06:54:39] [INFO] TCP client disconnected: 127.0.0.1:52809
+[2026-05-30 06:54:39] [INFO] Connection closed: 127.0.0.1:52809
+[2026-05-30 06:54:39] [INFO] TCP client connected: 127.0.0.1:52810
+[2026-05-30 06:54:39] [INFO] TCP client connected: 127.0.0.1:52811
+[2026-05-30 06:54:39] [INFO] AUTH success username=host_79982 addr=127.0.0.1:52810
+[2026-05-30 06:54:39] [INFO] JOIN_CLASS ok username=host_79982 class=CLS-79982
+[2026-05-30 06:54:39] [INFO] AUTH success username=part_79982 addr=127.0.0.1:52811
+[2026-05-30 06:54:39] [INFO] JOIN_CLASS ok username=part_79982 class=CLS-79982
+[2026-05-30 06:54:39] [WARNING] Rejected SLIDE_CMD from 127.0.0.1:52811: [4004] Permission denied: host only
+[2026-05-30 06:54:39] [INFO] TCP client disconnected: 127.0.0.1:52810
+[2026-05-30 06:54:39] [INFO] Connection closed: 127.0.0.1:52810
+[2026-05-30 06:54:39] [INFO] TCP client disconnected: 127.0.0.1:52811
+[2026-05-30 06:54:39] [INFO] Connection closed: 127.0.0.1:52811
+[2026-05-30 06:54:39] [INFO] TCP client connected: 127.0.0.1:52812
+[2026-05-30 06:54:39] [WARNING] Malformed packet from 127.0.0.1:52812: [4005] Invalid JSON payload: Expecting value: line 1 column 1 (char 0)
+[2026-05-30 06:54:39] [INFO] TCP client disconnected: 127.0.0.1:52812
+[2026-05-30 06:54:39] [INFO] Connection closed: 127.0.0.1:52812
+[2026-05-30 06:54:39] [INFO] HEARTBEAT from 127.0.0.1:49245 username=alice
+[2026-05-30 06:54:39] [WARNING] Malformed UDP datagram from 127.0.0.1:49246: invalid JSON: 'utf-8' codec can't decode byte 0xff in position 0: invalid start byte
+[2026-05-30 06:54:40] [INFO] TCP client connected: 127.0.0.1:52814
+[2026-05-30 06:54:40] [INFO] AUTH success username=after_hb addr=127.0.0.1:52814
+[2026-05-30 06:54:40] [INFO] TCP client disconnected: 127.0.0.1:52814
+[2026-05-30 06:54:40] [INFO] Connection closed: 127.0.0.1:52814
+[2026-05-30 06:55:01] [INFO] ClassSync server shutting down...
+[2026-05-30 06:55:01] [INFO] ClassSync server stopped. Bye.
+[2026-05-30 06:55:35] [INFO] ClassSync server starting...
+[2026-05-30 06:55:35] [INFO] TCP server listening on 0.0.0.0:8888
+[2026-05-30 06:55:35] [INFO] UDP server listening on 0.0.0.0:8889
+[2026-05-30 06:55:35] [INFO] ClassSync server ready. Press Ctrl+C to stop.
+[2026-05-30 06:55:35] [INFO] TCP client connected: 127.0.0.1:52826
+[2026-05-30 06:55:35] [INFO] TCP client disconnected: 127.0.0.1:52826
+[2026-05-30 06:55:35] [INFO] Connection closed: 127.0.0.1:52826
+[2026-05-30 06:55:36] [INFO] TCP client connected: 127.0.0.1:52827
+[2026-05-30 06:55:36] [INFO] TCP client disconnected: 127.0.0.1:52827
+[2026-05-30 06:55:36] [INFO] Connection closed: 127.0.0.1:52827
+[2026-05-30 06:55:36] [INFO] TCP client connected: 127.0.0.1:52830
+[2026-05-30 06:55:36] [INFO] AUTH success username=alice addr=127.0.0.1:52830
+[2026-05-30 06:55:36] [INFO] TCP client disconnected: 127.0.0.1:52830
+[2026-05-30 06:55:36] [INFO] Connection closed: 127.0.0.1:52830
+[2026-05-30 06:55:36] [INFO] TCP client connected: 127.0.0.1:52831
+[2026-05-30 06:55:36] [WARNING] Rejected AUTH from 127.0.0.1:52831: [4005] Malformed packet: missing required field 'password'
+[2026-05-30 06:55:36] [INFO] TCP client disconnected: 127.0.0.1:52831
+[2026-05-30 06:55:36] [INFO] Connection closed: 127.0.0.1:52831
+[2026-05-30 06:55:36] [INFO] TCP client connected: 127.0.0.1:52832
+[2026-05-30 06:55:36] [WARNING] Rejected JOIN_CLASS from 127.0.0.1:52832: [4001] Unauthorized
+[2026-05-30 06:55:36] [INFO] TCP client disconnected: 127.0.0.1:52832
+[2026-05-30 06:55:36] [INFO] Connection closed: 127.0.0.1:52832
+[2026-05-30 06:55:36] [INFO] TCP client connected: 127.0.0.1:52833
+[2026-05-30 06:55:36] [INFO] TCP client connected: 127.0.0.1:52834
+[2026-05-30 06:55:36] [INFO] AUTH success username=host_36052 addr=127.0.0.1:52833
+[2026-05-30 06:55:36] [INFO] JOIN_CLASS ok username=host_36052 class=CLS-36052
+[2026-05-30 06:55:36] [INFO] AUTH success username=part_36052 addr=127.0.0.1:52834
+[2026-05-30 06:55:36] [INFO] JOIN_CLASS ok username=part_36052 class=CLS-36052
+[2026-05-30 06:55:36] [WARNING] Rejected SLIDE_CMD from 127.0.0.1:52834: [4004] Permission denied: host only
+[2026-05-30 06:55:36] [INFO] TCP client disconnected: 127.0.0.1:52833
+[2026-05-30 06:55:36] [INFO] Connection closed: 127.0.0.1:52833
+[2026-05-30 06:55:36] [INFO] TCP client disconnected: 127.0.0.1:52834
+[2026-05-30 06:55:36] [INFO] Connection closed: 127.0.0.1:52834
+[2026-05-30 06:55:36] [INFO] TCP client connected: 127.0.0.1:52835
+[2026-05-30 06:55:36] [WARNING] Malformed packet from 127.0.0.1:52835: [4005] Invalid JSON payload: Expecting value: line 1 column 1 (char 0)
+[2026-05-30 06:55:36] [INFO] TCP client disconnected: 127.0.0.1:52835
+[2026-05-30 06:55:36] [INFO] Connection closed: 127.0.0.1:52835
+[2026-05-30 06:55:36] [INFO] HEARTBEAT from 127.0.0.1:59803 username=alice
+[2026-05-30 06:55:36] [WARNING] Malformed UDP datagram from 127.0.0.1:59804: invalid JSON: 'utf-8' codec can't decode byte 0xff in position 0: invalid start byte
+[2026-05-30 06:55:36] [INFO] TCP client connected: 127.0.0.1:52836
+[2026-05-30 06:55:36] [INFO] AUTH success username=after_hb addr=127.0.0.1:52836
+[2026-05-30 06:55:36] [INFO] TCP client disconnected: 127.0.0.1:52836
+[2026-05-30 06:55:36] [INFO] Connection closed: 127.0.0.1:52836
+[2026-05-30 06:57:25] [INFO] ClassSync server starting...
+[2026-05-30 06:57:25] [INFO] TCP server listening on 0.0.0.0:8888
+[2026-05-30 06:57:25] [INFO] UDP server listening on 0.0.0.0:8889
+[2026-05-30 06:57:25] [INFO] ClassSync server ready. Press Ctrl+C to stop.
+[2026-05-30 06:57:26] [INFO] TCP client connected: 127.0.0.1:52847
+[2026-05-30 06:57:26] [INFO] TCP client disconnected: 127.0.0.1:52847
+[2026-05-30 06:57:26] [INFO] Connection closed: 127.0.0.1:52847
+[2026-05-30 06:57:26] [INFO] TCP client connected: 127.0.0.1:52850
+[2026-05-30 06:57:26] [INFO] TCP client disconnected: 127.0.0.1:52850
+[2026-05-30 06:57:26] [INFO] Connection closed: 127.0.0.1:52850
+[2026-05-30 06:57:26] [INFO] TCP client connected: 127.0.0.1:52851
+[2026-05-30 06:57:26] [INFO] TCP client disconnected: 127.0.0.1:52851
+[2026-05-30 06:57:26] [INFO] Connection closed: 127.0.0.1:52851
+[2026-05-30 06:57:26] [INFO] TCP client connected: 127.0.0.1:52854
+[2026-05-30 06:57:26] [INFO] AUTH success username=alice addr=127.0.0.1:52854
+[2026-05-30 06:57:26] [INFO] TCP client disconnected: 127.0.0.1:52854
+[2026-05-30 06:57:26] [INFO] Connection closed: 127.0.0.1:52854
+[2026-05-30 06:57:26] [INFO] TCP client connected: 127.0.0.1:52855
+[2026-05-30 06:57:26] [WARNING] Rejected AUTH from 127.0.0.1:52855: [4005] Malformed packet: missing required field 'password'
+[2026-05-30 06:57:26] [INFO] TCP client disconnected: 127.0.0.1:52855
+[2026-05-30 06:57:26] [INFO] Connection closed: 127.0.0.1:52855
+[2026-05-30 06:57:26] [INFO] TCP client connected: 127.0.0.1:52856
+[2026-05-30 06:57:26] [WARNING] Rejected JOIN_CLASS from 127.0.0.1:52856: [4001] Unauthorized
+[2026-05-30 06:57:26] [INFO] TCP client disconnected: 127.0.0.1:52856
+[2026-05-30 06:57:26] [INFO] Connection closed: 127.0.0.1:52856
+[2026-05-30 06:57:26] [INFO] TCP client connected: 127.0.0.1:52857
+[2026-05-30 06:57:26] [INFO] TCP client connected: 127.0.0.1:52858
+[2026-05-30 06:57:26] [INFO] AUTH success username=host_46645 addr=127.0.0.1:52857
+[2026-05-30 06:57:26] [INFO] JOIN_CLASS ok username=host_46645 class=CLS-46645
+[2026-05-30 06:57:26] [INFO] AUTH success username=part_46645 addr=127.0.0.1:52858
+[2026-05-30 06:57:26] [INFO] JOIN_CLASS ok username=part_46645 class=CLS-46645
+[2026-05-30 06:57:26] [WARNING] Rejected SLIDE_CMD from 127.0.0.1:52858: [4004] Permission denied: host only
+[2026-05-30 06:57:26] [INFO] TCP client disconnected: 127.0.0.1:52857
+[2026-05-30 06:57:26] [INFO] Connection closed: 127.0.0.1:52857
+[2026-05-30 06:57:26] [INFO] TCP client disconnected: 127.0.0.1:52858
+[2026-05-30 06:57:26] [INFO] Connection closed: 127.0.0.1:52858
+[2026-05-30 06:57:26] [INFO] TCP client connected: 127.0.0.1:52859
+[2026-05-30 06:57:26] [WARNING] Malformed packet from 127.0.0.1:52859: [4005] Invalid JSON payload: Expecting value: line 1 column 1 (char 0)
+[2026-05-30 06:57:26] [INFO] TCP client disconnected: 127.0.0.1:52859
+[2026-05-30 06:57:26] [INFO] Connection closed: 127.0.0.1:52859
+[2026-05-30 06:57:26] [INFO] HEARTBEAT from 127.0.0.1:59009 username=alice
+[2026-05-30 06:57:26] [WARNING] Malformed UDP datagram from 127.0.0.1:59010: invalid JSON: 'utf-8' codec can't decode byte 0xff in position 0: invalid start byte
+[2026-05-30 06:57:27] [INFO] TCP client connected: 127.0.0.1:52860
+[2026-05-30 06:57:27] [INFO] AUTH success username=after_hb addr=127.0.0.1:52860
+[2026-05-30 06:57:27] [INFO] TCP client disconnected: 127.0.0.1:52860
+[2026-05-30 06:57:27] [INFO] Connection closed: 127.0.0.1:52860
+[2026-05-30 06:57:47] [INFO] ClassSync server starting...
+[2026-05-30 06:57:47] [INFO] TCP server listening on 0.0.0.0:8888
+[2026-05-30 06:57:47] [INFO] UDP server listening on 0.0.0.0:8889
+[2026-05-30 06:57:47] [INFO] ClassSync server ready. Press Ctrl+C to stop.
+[2026-05-30 06:58:07] [INFO] TCP client connected: 127.0.0.1:52865
+[2026-05-30 06:58:07] [INFO] TCP client disconnected: 127.0.0.1:52865
+[2026-05-30 06:58:07] [INFO] Connection closed: 127.0.0.1:52865
+[2026-05-30 06:58:07] [INFO] TCP client connected: 127.0.0.1:52866
+[2026-05-30 06:58:07] [INFO] TCP client disconnected: 127.0.0.1:52866
+[2026-05-30 06:58:07] [INFO] Connection closed: 127.0.0.1:52866
+[2026-05-30 06:58:07] [INFO] TCP client connected: 127.0.0.1:52869
+[2026-05-30 06:58:07] [INFO] AUTH success username=alice addr=127.0.0.1:52869
+[2026-05-30 06:58:07] [INFO] TCP client disconnected: 127.0.0.1:52869
+[2026-05-30 06:58:07] [INFO] Connection closed: 127.0.0.1:52869
+[2026-05-30 06:58:07] [INFO] TCP client connected: 127.0.0.1:52870
+[2026-05-30 06:58:07] [WARNING] Rejected AUTH from 127.0.0.1:52870: [4005] Malformed packet: missing required field 'password'
+[2026-05-30 06:58:07] [INFO] TCP client disconnected: 127.0.0.1:52870
+[2026-05-30 06:58:07] [INFO] Connection closed: 127.0.0.1:52870
+[2026-05-30 06:58:07] [INFO] TCP client connected: 127.0.0.1:52871
+[2026-05-30 06:58:07] [WARNING] Rejected JOIN_CLASS from 127.0.0.1:52871: [4001] Unauthorized
+[2026-05-30 06:58:07] [INFO] TCP client disconnected: 127.0.0.1:52871
+[2026-05-30 06:58:07] [INFO] Connection closed: 127.0.0.1:52871
+[2026-05-30 06:58:07] [INFO] TCP client connected: 127.0.0.1:52872
+[2026-05-30 06:58:07] [INFO] TCP client connected: 127.0.0.1:52873
+[2026-05-30 06:58:07] [INFO] AUTH success username=host_87057 addr=127.0.0.1:52872
+[2026-05-30 06:58:07] [INFO] JOIN_CLASS ok username=host_87057 class=CLS-87057
+[2026-05-30 06:58:07] [INFO] AUTH success username=part_87057 addr=127.0.0.1:52873
+[2026-05-30 06:58:07] [INFO] JOIN_CLASS ok username=part_87057 class=CLS-87057
+[2026-05-30 06:58:07] [WARNING] Rejected SLIDE_CMD from 127.0.0.1:52873: [4004] Permission denied: host only
+[2026-05-30 06:58:07] [INFO] TCP client disconnected: 127.0.0.1:52872
+[2026-05-30 06:58:07] [INFO] Connection closed: 127.0.0.1:52872
+[2026-05-30 06:58:07] [INFO] TCP client disconnected: 127.0.0.1:52873
+[2026-05-30 06:58:07] [INFO] Connection closed: 127.0.0.1:52873
+[2026-05-30 06:58:07] [INFO] TCP client connected: 127.0.0.1:52874
+[2026-05-30 06:58:07] [WARNING] Malformed packet from 127.0.0.1:52874: [4005] Invalid JSON payload: Expecting value: line 1 column 1 (char 0)
+[2026-05-30 06:58:07] [INFO] TCP client disconnected: 127.0.0.1:52874
+[2026-05-30 06:58:07] [INFO] Connection closed: 127.0.0.1:52874
+[2026-05-30 06:58:07] [INFO] HEARTBEAT from 127.0.0.1:62468 username=alice
+[2026-05-30 06:58:07] [WARNING] Malformed UDP datagram from 127.0.0.1:62469: invalid JSON: 'utf-8' codec can't decode byte 0xff in position 0: invalid start byte
+[2026-05-30 06:58:07] [INFO] TCP client connected: 127.0.0.1:52875
+[2026-05-30 06:58:07] [INFO] AUTH success username=after_hb addr=127.0.0.1:52875
+[2026-05-30 06:58:07] [INFO] TCP client disconnected: 127.0.0.1:52875
+[2026-05-30 06:58:07] [INFO] Connection closed: 127.0.0.1:52875
