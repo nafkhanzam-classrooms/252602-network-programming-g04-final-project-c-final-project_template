@@ -93,8 +93,11 @@ class TCPHandler:
     dijalankan sebagai coroutine terpisah per client oleh ``asyncio.start_server``.
     """
 
-    def __init__(self, session_manager: Any):
+    def __init__(self, session_manager: Any, quiz_engine: Any = None):
         self.session_manager = session_manager
+        #: QuizEngine opsional. Bila None, handler quiz menolak dengan error
+        #: internal — menjaga kompatibilitas dengan pemanggilan lama/unit test.
+        self.quiz_engine = quiz_engine
 
     # -- Lifecycle ----------------------------------------------------------
 
@@ -185,12 +188,29 @@ class TCPHandler:
     ) -> None:
         """Bersihkan koneksi: lepas state di session_manager & tutup writer."""
         if ctx.session_token is not None:
+            # Tangkap status host SEBELUM teardown agar bisa cancel quiz bila
+            # host yang pergi (timer quiz tak boleh menggantung tanpa host).
+            host_class: Optional[str] = None
+            try:
+                if ctx.username:
+                    code = self.session_manager.get_class_code_for_user(ctx.username)
+                    if code and self.session_manager.is_host(ctx.username, code):
+                        host_class = code
+            except Exception:  # noqa: BLE001
+                host_class = None
+
             try:
                 await _maybe_await(
                     self.session_manager.disconnect_client(ctx.session_token)
                 )
             except Exception:  # noqa: BLE001
                 log.exception("Error during disconnect cleanup for %s", ctx.addr)
+
+            if host_class and self.quiz_engine is not None:
+                try:
+                    self.quiz_engine.cancel_quiz(host_class, reason="Host disconnected")
+                except Exception:  # noqa: BLE001
+                    log.debug("cancel_quiz failed for class=%s", host_class)
 
         try:
             if not writer.is_closing():
@@ -223,12 +243,18 @@ class TCPHandler:
             MessageType.JOIN_CLASS: self.handle_join_class,
             MessageType.LEAVE_CLASS: self.handle_leave_class,
             MessageType.SLIDE_CMD: self.handle_slide_cmd,
+            MessageType.CREATE_CLASS: self.handle_create_class,
+            MessageType.QUIZ_LAUNCH: self.handle_quiz_launch,
+            MessageType.SUBMIT_ANSWER: self.handle_submit_answer,
+            # Tidak ada type GET_LEADERBOARD di protocol.py; client meminta
+            # leaderboard dengan mengirim type LEADERBOARD (server membroadcast-nya).
+            MessageType.LEADERBOARD: self.handle_get_leaderboard,
         }
 
         handler = handlers.get(msg_type)
         if handler is None:
-            # Type dikenal protokol tapi belum ditangani di scope Anggota 1
-            # (mis. QUIZ_LAUNCH). Akan diisi oleh anggota lain.
+            # Type dikenal protokol tapi belum punya handler server (mis.
+            # PARTICIPANT_UPDATE / PRESENCE yang ditangani di jalur lain).
             raise ProtocolError(
                 ErrorCode.INVALID_MESSAGE_TYPE,
                 f"Message type not handled by server core: {msg_type}",
@@ -265,6 +291,18 @@ class TCPHandler:
                     "session_token": ctx.session_token,
                     "username": ctx.username,
                     "role": ctx.role,
+                },
+            )
+        elif (result or {}).get("status") == "duplicate":
+            # Username sudah punya sesi aktif → kirim DUPLICATE_LOGIN (4002),
+            # BUKAN AUTH_FAIL, sesuai kontrak protokol.
+            log.warning("AUTH duplicate username=%s addr=%s", username, ctx.addr)
+            await send_message(
+                writer,
+                {
+                    "type": MessageType.DUPLICATE_LOGIN,
+                    "code": ErrorCode.DUPLICATE_LOGIN,  # 4002
+                    "message": "Username already logged in",
                 },
             )
         else:
@@ -375,6 +413,125 @@ class TCPHandler:
                 {"type": MessageType.SLIDE_UPDATE, "slide_index": slide_index},
             )
         )
+
+    # -- Quiz handlers (integrasi QuizEngine) -------------------------------
+
+    def _require_quiz_engine(self) -> Any:
+        """Pastikan QuizEngine tersedia; kalau tidak lempar INTERNAL error."""
+        if self.quiz_engine is None:
+            raise ProtocolError(
+                ErrorCode.INTERNAL_SERVER_ERROR, "Quiz engine unavailable"
+            )
+        return self.quiz_engine
+
+    def _active_class_or_raise(self, ctx: ClientContext) -> str:
+        """Ambil class_code aktif user; lempar NOT_IN_CLASS bila belum join."""
+        class_code = self.session_manager.get_class_code_for_user(ctx.username)
+        if not class_code:
+            raise ProtocolError(ErrorCode.NOT_IN_CLASS, "You are not in a class")
+        return class_code
+
+    async def handle_create_class(
+        self,
+        ctx: ClientContext,
+        msg: Dict[str, Any],
+        writer: asyncio.StreamWriter,
+    ) -> None:
+        """Tangani ``CREATE_CLASS``: buat kelas (pemanggil jadi host), balas CLASS_CREATED.
+
+        Diperlukan karena ``SessionManager.join_class`` tidak meng-auto-create
+        kelas; tanpa ini tak ada kelas yang bisa di-host untuk quiz.
+        """
+        self._require_auth(ctx)
+        result = await _maybe_await(
+            self.session_manager.create_class(ctx.session_token, msg.get("class_code"))
+        )
+        if result and result.get("success"):
+            ctx.role = "host"
+            log.info("CREATE_CLASS ok host=%s class=%s",
+                     ctx.username, result.get("class_code"))
+            await send_message(
+                writer,
+                {
+                    "type": MessageType.CLASS_CREATED,
+                    "class_code": result.get("class_code"),
+                    "slide_index": result.get("slide_index", 0),
+                    "participants": result.get("participants", []),
+                },
+            )
+        else:
+            code = (result or {}).get("code", ErrorCode.PERMISSION_DENIED)
+            raise ProtocolError(code, (result or {}).get("message"))
+
+    async def handle_quiz_launch(
+        self,
+        ctx: ClientContext,
+        msg: Dict[str, Any],
+        writer: asyncio.StreamWriter,
+    ) -> None:
+        """Tangani ``QUIZ_LAUNCH``: host meluncurkan kuis (host-only via engine).
+
+        Sukses: tidak ada ACK khusus karena QUIZ_START sudah dibroadcast engine.
+        Gagal: ERROR dengan code+message dari engine (bukan host -> 4004).
+        """
+        self._require_auth(ctx)
+        engine = self._require_quiz_engine()
+        validate_required_fields(
+            msg, ("question", "choices", "duration_sec", "correct_answer")
+        )
+        class_code = self._active_class_or_raise(ctx)
+
+        result = await engine.launch_quiz(
+            ctx.username,
+            class_code,
+            msg["question"],
+            msg["choices"],
+            msg["duration_sec"],
+            msg["correct_answer"],
+        )
+        if not result.get("ok"):
+            raise ProtocolError(
+                result.get("code", ErrorCode.MALFORMED_PACKET),
+                result.get("message"),
+            )
+        log.info("QUIZ_LAUNCH ok host=%s class=%s qid=%s",
+                 ctx.username, class_code, result.get("question_id"))
+
+    async def handle_submit_answer(
+        self,
+        ctx: ClientContext,
+        msg: Dict[str, Any],
+        writer: asyncio.StreamWriter,
+    ) -> None:
+        """Tangani ``SUBMIT_ANSWER``: catat jawaban; ANSWER_PROGRESS dibroadcast engine."""
+        self._require_auth(ctx)
+        engine = self._require_quiz_engine()
+        validate_required_fields(msg, ("question_id", "answer"))
+        class_code = self._active_class_or_raise(ctx)
+
+        result = await engine.submit_answer(
+            ctx.username, class_code, msg["question_id"], msg["answer"]
+        )
+        if not result.get("ok"):
+            raise ProtocolError(
+                result.get("code", ErrorCode.MALFORMED_PACKET),
+                result.get("message"),
+            )
+
+    async def handle_get_leaderboard(
+        self,
+        ctx: ClientContext,
+        msg: Dict[str, Any],
+        writer: asyncio.StreamWriter,
+    ) -> None:
+        """Tangani permintaan leaderboard (type LEADERBOARD): broadcast ke kelas.
+
+        Boleh dipanggil host maupun participant selama sudah join kelas.
+        """
+        self._require_auth(ctx)
+        engine = self._require_quiz_engine()
+        class_code = self._active_class_or_raise(ctx)
+        await engine.broadcast_leaderboard(class_code)
 
     # -- Helpers ------------------------------------------------------------
 

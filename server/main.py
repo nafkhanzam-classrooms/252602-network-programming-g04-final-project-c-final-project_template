@@ -25,9 +25,10 @@ import asyncio
 from typing import Optional
 
 from server.logger import get_logger, setup_logger
-from server.session_interface import FakeSessionManager
+from server.quiz_engine import QuizEngine
+from server.session_manager import SessionManager
 from server.tcp_handler import TCPHandler
-from server.udp_handler import start_udp_server
+from server.udp_handler import start_heartbeat_monitor, start_udp_server
 
 # ---------------------------------------------------------------------------
 # Konfigurasi alamat & port
@@ -38,6 +39,20 @@ from server.udp_handler import start_udp_server
 HOST: str = "0.0.0.0"
 TCP_PORT: int = 8888
 UDP_PORT: int = 8889
+
+#: User demo in-memory (SessionManager asli memverifikasi password, tidak
+#: seperti FakeSessionManager yang menerima apa saja). Role di sini hanya nilai
+#: awal ClientRecord; host sesungguhnya ditentukan oleh pembuat kelas.
+DEMO_USERS = {
+    "host": {"password": "host123", "role": "host"},
+    "alice": "alice123",
+    "bob": "bob123",
+}
+# Seed user load-test: bot_0..bot_99 dengan password seragam (lihat
+# load_test/bot_client.py). Tanpa seed ini bot pasti gagal AUTH karena
+# SessionManager menolak username tak terdaftar.
+for _bot_i in range(100):
+    DEMO_USERS[f"bot_{_bot_i}"] = "botpass123"
 
 
 # ---------------------------------------------------------------------------
@@ -82,19 +97,27 @@ async def main() -> None:
     log = get_logger()
     log.info("ClassSync server starting...")
 
-    # Sementara memakai FakeSessionManager (Step 4). Diganti session_manager
-    # asli oleh anggota lain tanpa mengubah wiring di sini — cukup tukar objek.
-    session_manager = FakeSessionManager()
-    handler = TCPHandler(session_manager)
+    # SessionManager asli + QuizEngine. Handler TCP dan endpoint UDP berbagi
+    # instance session_manager yang sama agar state konsisten.
+    session_manager = SessionManager(users=DEMO_USERS)
+    quiz_engine = QuizEngine(session_manager)
+    handler = TCPHandler(session_manager, quiz_engine)
 
     loop = asyncio.get_running_loop()
     tcp_server: Optional[asyncio.AbstractServer] = None
     udp_transport: Optional[asyncio.DatagramTransport] = None
+    heartbeat_task: Optional[asyncio.Task] = None
 
     try:
         tcp_server = await start_tcp_server(handler)
         udp_transport, _ = await start_udp_server(
             loop, HOST, UDP_PORT, session_manager
+        )
+        # Pemantau heartbeat: kick client yang berhenti mengirim HEARTBEAT.
+        # timeout 8 detik dipakai untuk toleransi demo (jeda/lag terminal) —
+        # client/bot mengirim heartbeat tiap 1 detik, jadi 8s masih sangat aman.
+        heartbeat_task = start_heartbeat_monitor(
+            session_manager, interval=2.0, timeout=8.0
         )
         log.info("ClassSync server ready. Press Ctrl+C to stop.")
         # Jalan selamanya sampai task ini di-cancel (Ctrl+C / shutdown).
@@ -102,6 +125,8 @@ async def main() -> None:
     except asyncio.CancelledError:
         pass  # normal saat shutdown
     finally:
+        if heartbeat_task is not None:
+            heartbeat_task.cancel()
         await graceful_shutdown(tcp_server, udp_transport)
 
 

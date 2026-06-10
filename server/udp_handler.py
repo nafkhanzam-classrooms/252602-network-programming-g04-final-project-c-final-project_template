@@ -28,7 +28,7 @@ import json
 from typing import Any, Dict, Optional, Tuple
 
 from server.logger import get_logger
-from server.protocol import ENCODING, MessageType
+from server.protocol import ENCODING, MessageType, send_message
 
 
 def decode_datagram(data: bytes) -> Dict[str, Any]:
@@ -142,3 +142,74 @@ async def start_udp_server(
     )
     get_logger().info("UDP server listening on %s:%d", host, port)
     return transport, protocol
+
+
+# ---------------------------------------------------------------------------
+# Heartbeat timeout monitor
+# ---------------------------------------------------------------------------
+
+async def _heartbeat_monitor(
+    session_manager: Any,
+    interval: float = 2.0,
+    timeout: float = 3.0,
+) -> None:
+    """Loop periodik: kick client yang berhenti mengirim HEARTBEAT.
+
+    Setiap ``interval`` detik, ambil sesi inaktif (>``timeout`` detik tanpa
+    heartbeat). Untuk tiap sesi: kirim KICK ke writer-nya (bila masih hidup &
+    belum closing) lalu ``invalidate_session(session_token)``. Dirancang agar
+    tidak pernah menjatuhkan server — semua error per-iterasi ditangani lokal.
+
+    Pola create_task dijalankan dari ``main`` (loop sudah berjalan), bukan dari
+    ``DatagramProtocol.__init__`` yang belum punya akses event loop.
+    """
+    log = get_logger()
+    while True:
+        try:
+            await asyncio.sleep(interval)
+        except asyncio.CancelledError:
+            raise  # shutdown — hentikan monitor dengan rapi.
+
+        try:
+            inactive = session_manager.get_inactive_users(timeout=timeout)
+        except Exception:  # noqa: BLE001
+            log.exception("get_inactive_users failed")
+            continue
+
+        for entry in inactive:
+            username = entry.get("username")
+            token = entry.get("session_token")
+
+            # Ambil writer SEBELUM invalidate; jangan kick writer yang sudah closed.
+            writer = None
+            try:
+                writer = session_manager.get_user_writer(username)
+            except Exception:  # noqa: BLE001
+                writer = None
+
+            if writer is not None and not writer.is_closing():
+                try:
+                    await send_message(
+                        writer,
+                        {"type": MessageType.KICK, "reason": "Heartbeat timeout"},
+                    )
+                except (ConnectionResetError, BrokenPipeError, ConnectionAbortedError):
+                    pass  # koneksi sudah putus — tetap lanjut invalidate.
+                except Exception:  # noqa: BLE001
+                    log.debug("Failed to send KICK to %s", username)
+
+            try:
+                session_manager.invalidate_session(token)
+                log.info("Kicked inactive user=%s (heartbeat timeout %.1fs)",
+                         username, timeout)
+            except Exception:  # noqa: BLE001
+                log.exception("invalidate_session failed for %s", username)
+
+
+def start_heartbeat_monitor(
+    session_manager: Any,
+    interval: float = 2.0,
+    timeout: float = 3.0,
+) -> "asyncio.Task":
+    """Jadwalkan _heartbeat_monitor sebagai task. Panggil dari dalam event loop."""
+    return asyncio.create_task(_heartbeat_monitor(session_manager, interval, timeout))
