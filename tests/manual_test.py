@@ -20,6 +20,7 @@ Cakupan test:
     Test 5  JOIN_CLASS sebelum AUTH  - ERROR 4001 (Unauthorized)
     Test 6  SLIDE_CMD oleh Participant - ERROR 4004 (host only)
     Test 7  Malformed Packet         - ERROR 4005
+    Test 9  Quiz Answer Progress     - 4 participant join, 2 jawab -> 2/4 (host tak dihitung)
     Test 8  (bonus) UDP HEARTBEAT    - server tetap hidup & mencatat heartbeat
 """
 
@@ -202,7 +203,7 @@ def test_startup(rep: Reporter, server: Optional[ServerProcess]) -> None:
 async def test_auth_valid(rep: Reporter) -> None:
     async with ClassSyncClient(HOST, TCP_PORT) as c:
         resp = await c.request(
-            {"type": MessageType.AUTH, "username": "alice", "password": "123"}
+            {"type": MessageType.AUTH, "username": "alice", "password": "alice123"}
         )
     ok = resp.get("type") == MessageType.AUTH_OK and bool(resp.get("session_token"))
     rep.check("Test 3 - AUTH Valid", ok, f"resp={resp}")
@@ -232,7 +233,8 @@ async def test_join_before_auth(rep: Reporter) -> None:
 
 
 async def test_slide_by_participant(rep: Reporter) -> None:
-    # Siapkan host lebih dulu agar class punya host, lalu participant uji SLIDE.
+    # Siapkan host lebih dulu (CREATE_CLASS), lalu participant uji SLIDE.
+    # Kredensial harus user terdaftar di server (lihat DEMO_USERS): host & alice.
     suffix = str(int(time.time() * 1000) % 100000)
     class_code = f"CLS-{suffix}"
 
@@ -242,18 +244,20 @@ async def test_slide_by_participant(rep: Reporter) -> None:
         await host.connect()
         await part.connect()
 
-        # Host: AUTH + JOIN (jadi host karena join pertama)
-        await host.request({"type": MessageType.AUTH, "username": f"host_{suffix}", "password": "x"})
-        hjoin = await host.request({"type": MessageType.JOIN_CLASS, "class_code": class_code})
+        # Host: AUTH + CREATE_CLASS (pemanggil jadi host kelas)
+        await host.request({"type": MessageType.AUTH, "username": "host", "password": "host123"})
+        hcreate = await host.request(
+            {"type": MessageType.CREATE_CLASS, "class_code": class_code}
+        )
 
-        # Participant: AUTH + JOIN (join kedua -> participant)
-        await part.request({"type": MessageType.AUTH, "username": f"part_{suffix}", "password": "y"})
+        # Participant: AUTH + JOIN (bukan host -> participant)
+        await part.request({"type": MessageType.AUTH, "username": "alice", "password": "alice123"})
         await part.request({"type": MessageType.JOIN_CLASS, "class_code": class_code})
 
         # Participant mencoba SLIDE_CMD -> harus 4004
         resp = await part.request({"type": MessageType.SLIDE_CMD, "direction": "next"})
         ok = (
-            hjoin.get("type") == MessageType.CLASS_JOINED
+            hcreate.get("type") == MessageType.CLASS_CREATED
             and resp.get("type") == MessageType.ERROR
             and resp.get("code") == ErrorCode.PERMISSION_DENIED
         )
@@ -285,11 +289,12 @@ async def test_udp_heartbeat(rep: Reporter, server: Optional[ServerProcess]) -> 
     await asyncio.sleep(0.4)
 
     # Server harus tetap hidup -> TCP masih bisa connect & AUTH.
+    # Pakai user terdaftar (bob) agar AUTH benar-benar AUTH_OK.
     alive = False
     try:
         async with ClassSyncClient(HOST, TCP_PORT) as c:
             resp = await c.request(
-                {"type": MessageType.AUTH, "username": "after_hb", "password": "z"}
+                {"type": MessageType.AUTH, "username": "bob", "password": "bob123"}
             )
             alive = resp.get("type") == MessageType.AUTH_OK
     except Exception as exc:  # noqa: BLE001
@@ -306,6 +311,94 @@ async def test_udp_heartbeat(rep: Reporter, server: Optional[ServerProcess]) -> 
 
 
 # ---------------------------------------------------------------------------
+# Test 9 - quiz answer progress hanya menghitung participant (bukan host)
+# ---------------------------------------------------------------------------
+
+async def test_answer_progress_excludes_host(rep: Reporter) -> None:
+    """Host + 4 participant join; 2 participant menjawab -> progress harus 2/4.
+
+    Memverifikasi inti perbaikan: host tidak dihitung sebagai peserta kuis,
+    sehingga ANSWER_PROGRESS.total == jumlah participant (4), bukan 5.
+    """
+    suffix = str(int(time.time() * 1000) % 100000)
+    class_code = f"QZ-{suffix}"
+
+    host = ClassSyncClient(HOST, TCP_PORT)
+    # 4 participant memakai user terdaftar di DEMO_USERS.
+    part_creds = [
+        ("alice", "alice123"),
+        ("bob", "bob123"),
+        ("bot_0", "botpass123"),
+        ("bot_1", "botpass123"),
+    ]
+    parts = [ClassSyncClient(HOST, TCP_PORT) for _ in part_creds]
+
+    async def host_recv_progress(target_answered: int) -> dict:
+        """Baca dari socket host sampai dapat ANSWER_PROGRESS yang dicari."""
+        for _ in range(20):
+            msg = await host.recv(timeout=3.0)
+            if (
+                msg.get("type") == MessageType.ANSWER_PROGRESS
+                and msg.get("answered") == target_answered
+            ):
+                return msg
+        return {}
+
+    try:
+        await host.connect()
+        for p in parts:
+            await p.connect()
+
+        # Host buat kelas.
+        await host.request({"type": MessageType.AUTH, "username": "host", "password": "host123"})
+        await host.request({"type": MessageType.CREATE_CLASS, "class_code": class_code})
+
+        # 4 participant join.
+        for p, (uname, pw) in zip(parts, part_creds):
+            await p.request({"type": MessageType.AUTH, "username": uname, "password": pw})
+            await p.request({"type": MessageType.JOIN_CLASS, "class_code": class_code})
+
+        # Host meluncurkan kuis (QUIZ_START dibroadcast ke semua, termasuk host).
+        await host.send({
+            "type": MessageType.QUIZ_LAUNCH,
+            "question": "Ibukota Indonesia?",
+            "choices": ["Jakarta", "Bandung", "Surabaya", "Medan"],
+            "duration_sec": 15,
+            "correct_answer": "Jakarta",
+        })
+        quiz_start = await host.recv(timeout=3.0)
+        question_id = quiz_start.get("question_id")
+
+        # Hanya 2 dari 4 participant yang menjawab.
+        await parts[0].send({
+            "type": MessageType.SUBMIT_ANSWER,
+            "question_id": question_id,
+            "answer": "Jakarta",
+        })
+        await parts[1].send({
+            "type": MessageType.SUBMIT_ANSWER,
+            "question_id": question_id,
+            "answer": "Bandung",
+        })
+
+        prog = await host_recv_progress(target_answered=2)
+        ok = (
+            quiz_start.get("type") == MessageType.QUIZ_START
+            and prog.get("answered") == 2
+            and prog.get("total") == 4
+        )
+        rep.check(
+            "Test 9 - ANSWER_PROGRESS hanya participant (2/4, host tak dihitung)",
+            ok,
+            f"progress={prog}",
+        )
+    finally:
+        await host.close()
+        for p in parts:
+            await p.close()
+
+
+# ---------------------------------------------------------------------------
 # Orkestrasi
 # ---------------------------------------------------------------------------
 
@@ -315,6 +408,7 @@ async def run_live_tests(rep: Reporter, server: Optional[ServerProcess]) -> None
     await test_join_before_auth(rep)
     await test_slide_by_participant(rep)
     await test_malformed_packet(rep)
+    await test_answer_progress_excludes_host(rep)
     await test_udp_heartbeat(rep, server)
 
 

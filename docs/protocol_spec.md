@@ -195,6 +195,11 @@ di-*dispatch* server core. Field wajib ditegakkan oleh `validate_required_fields
 > `SLIDE_CMD` menolak `direction` selain `"next"`/`"prev"` dengan `MALFORMED_PACKET`
 > (4005) dan menuntut pemanggil berstatus host (`PERMISSION_DENIED` 4004). `QUIZ_LAUNCH`
 > juga host-only. `CREATE_CLASS` mengirim field `class_code` (dibaca `handle_create_class`).
+>
+> **Host bukan peserta kuis.** `SUBMIT_ANSWER` dari host ditolak dengan
+> `PERMISSION_DENIED` (4004) — host tidak masuk `ANSWER_PROGRESS.total`, scoring,
+> maupun `LEADERBOARD`. Host tetap menerima seluruh broadcast kuis (QUIZ_START,
+> ANSWER_PROGRESS, QUIZ_END, LEADERBOARD) agar dapat memantau jalannya kuis.
 
 ---
 
@@ -213,7 +218,7 @@ Semua `type` arah server→client yang terdaftar di `MessageType.ALL`. Type bert
 | `SLIDE_UPDATE` | Broadcast ke peserta setelah host menggeser slide | `slide_index` |
 | `LEAVE_CLASS` | Konfirmasi client keluar kelas | `status` (`"ok"`) |
 | `QUIZ_START` | Server memulai kuis ke seluruh peserta | `question_id`, `question`, `choices`, `duration_sec`, `server_timestamp` |
-| `ANSWER_PROGRESS` | Update jumlah jawaban masuk | `answered`, `total` |
+| `ANSWER_PROGRESS` | Update jumlah jawaban masuk | `answered`, `total` (jumlah **participant**, host tidak dihitung) |
 | `QUIZ_END` | Kuis selesai (timer habis) | `correct_answer`, `answer_stats` (`{username: {answer, score_delta, speed_bonus}}`) |
 | `LEADERBOARD` | Peringkat skor (otomatis setelah `QUIZ_END` atau saat diminta) | `rankings` (list `{rank, username, score, streak, last_delta}`) |
 | `ERROR` | Request ditolak / packet rusak | `code`, `message` |

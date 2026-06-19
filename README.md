@@ -61,6 +61,18 @@ python load_test/bot_client.py --bots 30 --class-code <CLASS_CODE> --duration 60
 Menjalankan 30 bot concurrent yang auth, join, heartbeat, dan menjawab kuis acak,
 lalu mencetak ringkasan metrik beban.
 
+### 5. Web UI (opsional, lewat gateway lokal)
+Selain client terminal, tersedia UI browser minimalist. Gateway lokal bertindak
+sebagai klien socket biasa (TCP 8888 + heartbeat UDP 8889) — **core server tidak
+diubah**, dan client terminal tetap bisa dipakai bersamaan.
+```bash
+python -m server.main          # terminal 1: server ClassSync
+python -m web_gateway.gateway  # terminal 2: web gateway
+# lalu buka http://127.0.0.1:8000 di browser (host di 1 tab, participant di tab lain)
+```
+Detail: [`web_gateway/README.md`](web_gateway/README.md). Tanpa dependency baru
+(stdlib + asyncio), jadi `requirements.txt` tidak berubah.
+
 ## Akun Demo
 | Username        | Password    |
 | ---             | ---         |

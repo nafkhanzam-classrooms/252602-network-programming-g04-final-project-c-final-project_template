@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ClassSync — Web UI</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">ClassSync<span class="dot-sep">·</span><small>Web UI</small></div>
+    <div class="conn">
+      <span id="conn-dot" class="dot dot-off"></span>
+      <span id="conn-text">Belum terhubung</span>
+    </div>
+  </header>
+
+  <main class="wrap">
+
+    <!-- ============ LOGIN ============ -->
+    <section id="login-card" class="card">
+      <h2>Login</h2>
+      <label>Username
+        <input id="username" type="text" placeholder="host / alice / bob" autocomplete="off">
+      </label>
+      <label>Password
+        <input id="password" type="password" placeholder="host123 / alice123 ...">
+      </label>
+      <fieldset class="roles">
+        <legend>Role</legend>
+        <label class="radio"><input type="radio" name="role" value="host" checked> Host</label>
+        <label class="radio"><input type="radio" name="role" value="participant"> Participant</label>
+      </fieldset>
+      <button id="btn-login" class="primary">Connect &amp; Login</button>
+      <p id="login-msg" class="msg"></p>
+    </section>
+
+    <!-- ============ APP (setelah login) ============ -->
+    <section id="app" class="hidden">
+
+      <div class="card status-card">
+        <div class="status-grid">
+          <div><span class="k">Username</span><span id="s-username" class="v">–</span></div>
+          <div><span class="k">Role</span><span id="s-role" class="v">–</span></div>
+          <div><span class="k">Class Code</span><span id="s-class" class="v">–</span></div>
+          <div><span class="k">Slide</span><span id="s-slide" class="v">0</span></div>
+        </div>
+      </div>
+
+      <!-- ---- Setup kelas ---- -->
+      <div id="host-setup" class="card hidden">
+        <h3>Buat Kelas (Host)</h3>
+        <div class="row">
+          <input id="create-code" type="text" placeholder="Class code (kosong = acak)">
+          <button id="btn-create" class="primary">Create Class</button>
+        </div>
+      </div>
+
+      <div id="participant-setup" class="card hidden">
+        <h3>Gabung Kelas (Participant)</h3>
+        <div class="row">
+          <input id="join-code" type="text" placeholder="Masukkan class code">
+          <button id="btn-join" class="primary">Join Class</button>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <!-- ---- Kolom kiri: slide + quiz ---- -->
+        <div class="col">
+
+          <div id="slide-card" class="card hidden">
+            <div class="row between">
+              <h3>Slide</h3>
+              <span class="muted">Slide <strong id="slide-num">0</strong> / <strong id="slide-count">0</strong>
+                <em id="slide-default" class="hidden">(default)</em></span>
+            </div>
+            <div class="slide-stage">
+              <img id="slide-img" alt="slide saat ini">
+              <p id="slide-empty" class="muted hidden">Belum ada slide.</p>
+            </div>
+            <div id="slide-controls" class="row hidden" style="margin-top:12px;">
+              <button id="btn-prev">◀ Previous</button>
+              <button id="btn-next">Next ▶</button>
+            </div>
+            <div id="slide-upload" class="hidden" style="margin-top:14px;">
+              <label>Upload slide images — PNG / JPG / JPEG / WEBP (boleh banyak)
+                <input id="slide-files" type="file" accept="image/png,image/jpeg,image/webp" multiple>
+              </label>
+              <div class="row">
+                <button id="btn-upload" class="primary">Upload Slides</button>
+                <span id="upload-msg" class="msg"></span>
+              </div>
+              <p class="muted small">PPT/PPTX tidak didukung langsung — export dulu tiap slide ke PNG/JPG, lalu upload gambarnya.</p>
+            </div>
+          </div>
+
+          <!-- Host: launch quiz -->
+          <div id="quiz-host" class="card hidden">
+            <h3>Luncurkan Quiz (Host)</h3>
+            <label>Pertanyaan
+              <input id="q-text" type="text" placeholder="Ibukota Indonesia?">
+            </label>
+            <label>Pilihan (pisahkan dengan koma)
+              <input id="q-choices" type="text" placeholder="Jakarta, Bandung, Surabaya, Medan">
+            </label>
+            <div class="row">
+              <label class="grow">Jawaban benar
+                <input id="q-correct" type="text" placeholder="Jakarta">
+              </label>
+              <label>Durasi (dtk)
+                <input id="q-duration" type="number" value="20" min="3" max="120">
+              </label>
+            </div>
+            <button id="btn-launch" class="primary">Launch Quiz</button>
+            <div id="host-progress" class="progress hidden">
+              <span>Jawaban masuk: <strong id="prog-answered">0</strong> /
+              <strong id="prog-total">0</strong></span>
+              <div class="bar"><div id="prog-bar" class="bar-fill"></div></div>
+            </div>
+          </div>
+
+          <!-- Participant: jawab quiz -->
+          <div id="quiz-participant" class="card hidden">
+            <h3>Quiz</h3>
+            <p id="qp-question" class="question">Menunggu host meluncurkan quiz…</p>
+            <div id="qp-choices" class="choices"></div>
+            <p id="qp-result" class="msg"></p>
+          </div>
+
+        </div>
+
+        <!-- ---- Kolom kanan: participants + leaderboard ---- -->
+        <div class="col">
+
+          <div class="card">
+            <h3>Participants</h3>
+            <ul id="participants" class="list"><li class="muted">–</li></ul>
+          </div>
+
+          <div class="card">
+            <div class="row between">
+              <h3>Leaderboard</h3>
+              <button id="btn-leaderboard" class="ghost">Refresh</button>
+            </div>
+            <ol id="leaderboard" class="list ranked"><li class="muted">Belum ada skor</li></ol>
+          </div>
+
+        </div>
+      </div>
+
+      <p id="app-msg" class="msg"></p>
+    </section>
+  </main>
+
+  <script src="/app.js"></script>
+</body>
+</html>

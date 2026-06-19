@@ -358,11 +358,23 @@ class SessionManager(SessionManagerInterface):
                 "slide_index": cls.slide_index}
 
     def _participant_names(self, cls: _ClassState) -> List[str]:
-        """Daftar username anggota kelas yang sesinya masih aktif."""
+        """Daftar username anggota kelas yang sesinya masih aktif (host termasuk)."""
         return [self._clients[t].username for t in cls.members if t in self._clients]
 
+    def _quiz_participant_tokens(self, cls: _ClassState) -> List[str]:
+        """Token anggota kelas yang aktif & **bukan** host (peserta kuis)."""
+        return [
+            t for t in cls.members
+            if t in self._clients and t != cls.host
+        ]
+
     def get_participants_writers(self, class_code: str) -> List[Any]:
-        """Daftar ``writer`` semua peserta aktif sebuah kelas (untuk quiz_engine)."""
+        """Daftar ``writer`` semua anggota aktif sebuah kelas (host termasuk).
+
+        Dipakai untuk *broadcast* — host tetap perlu menerima QUIZ_START,
+        ANSWER_PROGRESS, LEADERBOARD, dll. Untuk menghitung/menilai peserta
+        kuis, gunakan :meth:`get_quiz_participants` / :meth:`count_active_participants`.
+        """
         cls = self._classes.get(class_code)
         if not cls:
             return []
@@ -383,11 +395,33 @@ class SessionManager(SessionManagerInterface):
         return token is not None and cls.host == token
 
     def get_participants(self, class_code: str) -> List[str]:
-        """Daftar (copy) username peserta aktif sebuah kelas, host termasuk."""
+        """Daftar (copy) username anggota aktif sebuah kelas, host termasuk."""
         cls = self._classes.get(class_code)
         if not cls:
             return []
         return self._participant_names(cls)
+
+    def get_quiz_participants(self, class_code: str) -> List[str]:
+        """Daftar username peserta kuis sebuah kelas — **tanpa host**.
+
+        Host bukan peserta kuis: ia tidak diminta menjawab dan tidak masuk
+        leaderboard. Dipakai QuizEngine untuk scoring & ranking.
+        """
+        cls = self._classes.get(class_code)
+        if not cls:
+            return []
+        return [self._clients[t].username for t in self._quiz_participant_tokens(cls)]
+
+    def count_active_participants(self, class_code: str) -> int:
+        """Jumlah peserta kuis aktif sebuah kelas — **tanpa host**.
+
+        Dipakai sebagai ``total`` di ANSWER_PROGRESS agar progres jawaban
+        dihitung terhadap peserta saja (mis. 2/4), bukan termasuk host (2/5).
+        """
+        cls = self._classes.get(class_code)
+        if not cls:
+            return 0
+        return len(self._quiz_participant_tokens(cls))
 
     def get_user_writer(self, username: str) -> Optional[Any]:
         """Writer koneksi aktif milik ``username``, atau ``None``."""

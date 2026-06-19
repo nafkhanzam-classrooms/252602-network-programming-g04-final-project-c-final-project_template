@@ -12,9 +12,14 @@ kuis yang sedang berjalan (``active_quizzes``) dan task auto-close
 (``close_tasks``).
 
 Validasi host, keberadaan kelas, dan daftar peserta seluruhnya memakai API
-publik SessionManager (``class_exists``, ``is_host``, ``get_participants``,
-``get_participants_writers``) — QuizEngine tidak lagi menyentuh atribut privat
-SessionManager.
+publik SessionManager (``class_exists``, ``is_host``, ``get_quiz_participants``,
+``count_active_participants``, ``get_participants_writers``) — QuizEngine tidak
+lagi menyentuh atribut privat SessionManager.
+
+Catatan host vs peserta: host **bukan** peserta kuis. ANSWER_PROGRESS, scoring,
+dan leaderboard hanya memperhitungkan peserta (host dikecualikan), sedangkan
+*broadcast* tetap menjangkau host lewat ``get_participants_writers`` /
+``broadcast_to_class`` agar host tetap melihat jalannya kuis.
 """
 
 from __future__ import annotations
@@ -133,6 +138,13 @@ class QuizEngine:
 
         Returns ``{"ok": True}`` atau ``{"ok": False, "code", "message"}``.
         """
+        # Host bukan peserta kuis: tolak agar tidak masuk answer progress
+        # maupun perhitungan skor/leaderboard.
+        is_host = getattr(self.session_manager, "is_host", None)
+        if callable(is_host) and is_host(username, class_code):
+            return {"ok": False, "code": ErrorCode.PERMISSION_DENIED,
+                    "message": "Host is not a quiz participant"}
+
         quiz = self.active_quizzes.get(class_code)
         if quiz is None:
             return {"ok": False, "code": ErrorCode.ANSWER_TOO_LATE,
@@ -217,8 +229,14 @@ class QuizEngine:
         duration = quiz.get("duration_sec", 0) or 0
         answers: Dict[str, Dict[str, Any]] = quiz.get("answers", {})
 
-        # Gabungan: semua peserta kelas + siapa pun yang sempat menjawab.
-        usernames = set(self.session_manager.get_participants(class_code)) | set(answers.keys())
+        # Gabungan: peserta kuis (TANPA host) + siapa pun yang sempat menjawab.
+        # Host tidak ikut di-skor / di-leaderboard.
+        get_qp = getattr(self.session_manager, "get_quiz_participants", None)
+        if callable(get_qp):
+            participants = get_qp(class_code) or []
+        else:
+            participants = self.session_manager.get_participants(class_code) or []
+        usernames = set(participants) | set(answers.keys())
 
         score_delta_dict: Dict[str, int] = {}
         answer_stats: Dict[str, Dict[str, Any]] = {}
@@ -324,5 +342,13 @@ class QuizEngine:
                 log.debug("send_message to a writer failed (class=%s)", class_code)
 
     def _participant_count(self, class_code: str) -> int:
-        """Jumlah peserta aktif kelas via API publik (writer count)."""
+        """Jumlah peserta kuis aktif kelas — **tanpa host** — untuk ANSWER_PROGRESS.
+
+        Pakai ``count_active_participants`` (mengecualikan host). Bila session
+        manager versi lama tak punya method itu, fallback ke writer count
+        (mungkin termasuk host).
+        """
+        counter = getattr(self.session_manager, "count_active_participants", None)
+        if callable(counter):
+            return counter(class_code) or 0
         return len(self.session_manager.get_participants_writers(class_code) or [])

@@ -6,6 +6,9 @@ __pycache__/
 # Logs (runtime, bukan kode)
 logs/*.log
 
+# Slide deck hasil upload host (runtime, bukan kode)
+web_gateway/uploads/
+
 # Environment
 .env
 
